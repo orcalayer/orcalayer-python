@@ -411,6 +411,51 @@ class OrcaLayer:
             premium_only=True,
         )
 
+    def price_levels(
+        self,
+        *,
+        asset: str = "all",
+        ladder: str | None = None,
+        direction: str | None = None,
+        size_usd: float = 1000,
+    ) -> dict:
+        """Polymarket Bitcoin / Ethereum price levels with OrcaLayer's numbers (Premium).
+
+        Every open level: the Polymarket chance next to the chance implied by options, their gap
+        (options − Polymarket) and its usual 10–90% range, the fill price at ``size_usd`` with a
+        ``thin`` flag, the maker share of 24h volume and Smart money 24h. Updated every 15 s.
+
+        Args:
+            asset: ``"BTC"``, ``"ETH"`` or ``"all"``.
+            ladder: Comma-separated ``weekly``, ``monthly``, ``year``, ``daily``; None for all.
+            direction: ``"up"`` (reach) or ``"down"`` (dip to); None for both.
+            size_usd: Order size for the fill estimate, USD 100–25,000.
+        """
+        return self._get(
+            "price-prediction/levels",
+            {"asset": asset, "ladder": ladder, "direction": direction, "size_usd": size_usd},
+            premium_only=True,
+        )
+
+    def price_gap_history(self, market_id: str, *, days: int = 30) -> dict:
+        """Hourly Polymarket chance, options chance and their gap for one price level, up to 30 days (Premium).
+
+        Args:
+            market_id: Polymarket market id from :meth:`price_levels`.
+            days: 1–30.
+        """
+        return self._get(f"price-prediction/levels/{market_id}/gap-history", {"days": days}, premium_only=True)
+
+    def level_hits(self, *, asset: str = "all", since: str | None = None, limit: int = 100) -> dict:
+        """Bitcoin / Ethereum price levels Binance touched by the markets' own rule, newest first, 15 days (Premium).
+
+        Args:
+            asset: ``"BTC"``, ``"ETH"`` or ``"all"``.
+            since: ISO time; only touches after it (poll with the newest ``touched_at`` you have).
+            limit: 1–500.
+        """
+        return self._get("price-prediction/level-hits", {"asset": asset, "since": since, "limit": limit}, premium_only=True)
+
     # ── Lifecycle ────────────────────────────────────────────────────────
 
     def close(self) -> None:

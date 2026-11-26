@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.4 (2026-11-26)
+
+- Price prediction (Premium): `price_levels()` — every Polymarket Bitcoin / Ethereum price level with
+  the Polymarket chance next to the chance implied by options, their gap and its usual range, fill
+  price at your size, maker share and Smart money 24h; `price_gap_history(market_id)` — hourly, up to
+  30 days; `level_hits()` — levels Binance touched, with the Polymarket resolution, 15 days.
+
 ## 0.2.3 (2026-11-13)
 
 - Package description and README: the client for the OrcaLayer Polymarket smart money and whale
