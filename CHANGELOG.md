@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.5 (2026-11-26)
+
+- `price_levels(ladder="daily_touch")`: the daily touch levels («Will Bitcoin reach $X on <day>?»), the
+  same name `level_hits()` uses; their market ids work in `level_hit` webhook filters.
+
 ## 0.2.4 (2026-11-26)
 
 - Price prediction (Premium): `price_levels()` — every Polymarket Bitcoin / Ethereum price level with

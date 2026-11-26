@@ -427,7 +427,8 @@ class OrcaLayer:
 
         Args:
             asset: ``"BTC"``, ``"ETH"`` or ``"all"``.
-            ladder: Comma-separated ``weekly``, ``monthly``, ``year``, ``daily``; None for all.
+            ladder: Comma-separated ``weekly``, ``monthly``, ``year``, ``daily``, ``daily_touch``
+                (reach / dip to a level on one day; the ids work in level_hit webhook filters); None for all.
             direction: ``"up"`` (reach) or ``"down"`` (dip to); None for both.
             size_usd: Order size for the fill estimate, USD 100–25,000.
         """
