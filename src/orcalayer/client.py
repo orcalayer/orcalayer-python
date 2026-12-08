@@ -227,6 +227,29 @@ class OrcaLayer:
                     resp.status_code, resp.text, note="Response body is not valid JSON."
                 ) from exc
 
+    def _premium_write(self, method: str, path: str, body: dict[str, Any] | None = None) -> dict:
+        """POST / DELETE on a Premium endpoint (0.2.7, «Track this trade»). Always with the key, no anonymous fallback and no
+        automatic retry: a write must not run twice."""
+        if not self.api_key:
+            raise PremiumRequiredError(path)
+        url = f"{self.base_url}{PREMIUM_PREFIX}/{path}"
+        try:
+            resp = self._client.request(method, url, json=body)
+        except httpx.HTTPError as exc:
+            raise OrcaLayerError(f"Request to {url} failed: {exc}") from exc
+        if resp.status_code == 429:
+            raise RateLimitError(_retry_after_seconds(resp), _detail(resp))
+        if resp.status_code in (401, 403):
+            raise AuthenticationError(resp.status_code, _detail(resp), hint="")
+        if resp.status_code >= 500:
+            raise ServerError(resp.status_code, resp.text)
+        if resp.status_code >= 400:
+            raise APIError(resp.status_code, resp.text)
+        try:
+            return resp.json()
+        except ValueError as exc:
+            raise APIError(resp.status_code, resp.text, note="Response body is not valid JSON.") from exc
+
     def _sleep_within(
         self, seconds: float, deadline: float | None, on_timeout: OrcaLayerError
     ) -> None:
@@ -486,6 +509,55 @@ class OrcaLayer:
             {"asset": asset, "side": side, "target": target, "stop": stop, "hours": hours},
             premium_only=True,
         )
+
+    def track_trade(
+        self,
+        asset: str,
+        side: str,
+        target: float,
+        stop: float,
+        hours: int = 3,
+        *,
+        source: str = "api",
+    ) -> dict:
+        """Record a Bitcoin / Ethereum trade NOW against the market odds (Premium; an API key, not an OAuth token).
+
+        The Binance price at this moment is the entry; the market odds of this second (target first /
+        stop first / neither within ``hours``) are stored with it. The trade resolves by itself from
+        Binance candles (a target and a stop in the same candle count as the stop) and arrives as the
+        ``trade_resolved`` webhook. Cancel only within 60 seconds (:meth:`cancel_trade`); after that it
+        stays in your statistics. Up to 50 open trades, 200 per 24 hours.
+
+        Args:
+            asset: ``"BTC"`` or ``"ETH"``.
+            side: ``"long"`` (target above the price, stop below) or ``"short"``.
+            target: Target price, USD (Binance).
+            stop: Stop price, USD (Binance).
+            hours: Window, whole hours 1–24.
+            source: ``"api"`` (default) or ``"mcp"`` — only labels the trade.
+        """
+        return self._premium_write("POST", "price-prediction/trades",
+                                   {"asset": asset, "side": side, "target": target, "stop": stop, "hours": hours, "source": source})
+
+    def my_trades(self, *, status: str = "all", since: str | None = None, limit: int = 100) -> dict:
+        """Your tracked trades, newest first: setup, market odds at entry, result and how long it took (Premium).
+
+        Args:
+            status: ``"open"``, ``"closed"`` or ``"all"``.
+            since: ISO time; only trades opened after it.
+            limit: 1–500.
+        """
+        return self._get("price-prediction/trades", {"status": status, "since": since, "limit": limit}, premium_only=True)
+
+    def trade_stats(self) -> dict:
+        """Do you beat the market? Closed trades vs the counts the market expected at entry, the market's 90% range of
+        the target count, edge = actual / expected targets; by coin, side and window (Premium). Fewer than 30 closed
+        trades: verdict ``too_few``."""
+        return self._get("price-prediction/trades/stats", premium_only=True)
+
+    def cancel_trade(self, trade_id: int) -> dict:
+        """Cancel a tracked trade within 60 seconds of recording (Premium; an API key, not an OAuth token)."""
+        return self._premium_write("DELETE", f"price-prediction/trades/{int(trade_id)}")
 
     # ── Lifecycle ────────────────────────────────────────────────────────
 

@@ -45,6 +45,8 @@ alerts = ol.whale_alerts(minutes=30, min_usd=1000)
 | `price_gap_history(market_id, days)` | Hourly Polymarket / options / gap for one level, 30 days | Premium |
 | `level_hits(asset, since, limit)` | BTC / ETH levels Binance touched, with the Polymarket resolution | Premium |
 | `target_vs_stop(asset, side, target, stop, hours)` | BTC / ETH trade: chance the target, the stop or neither is hit first within 1–24 h | Premium |
+| `track_trade(asset, side, target, stop, hours)` | Record a BTC / ETH trade at the live price with the market odds of that moment | Premium |
+| `my_trades(status, since, limit)` · `trade_stats()` · `cancel_trade(id)` | Your tracked trades, do you beat the market, cancel within 60 s | Premium |
 
 All methods return the JSON response as a plain `dict`, exactly as the API sends it. Full field reference: [orcalayer.com/docs](https://orcalayer.com/docs).
 

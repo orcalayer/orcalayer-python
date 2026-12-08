@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.7 (2026-12-08)
+
+- Track this trade (Premium): `track_trade(asset, side, target, stop, hours)` records a Bitcoin / Ethereum
+  trade at the live price with the market odds of that moment; `my_trades()`, `trade_stats()` (do you
+  beat the market? actual vs expected, the market's 90% range, edge) and `cancel_trade(id)` (within 60 s).
+  Writes need an API key; they are never retried automatically.
+
 ## 0.2.6 (2026-12-08)
 
 - `target_vs_stop(asset, side, target, stop, hours)` (Premium): for a Bitcoin / Ethereum long or short
