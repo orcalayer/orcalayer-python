@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.6 (2026-12-08)
+
+- `target_vs_stop(asset, side, target, stop, hours)` (Premium): for a Bitcoin / Ethereum long or short
+  with a target and a stop, the chance that the price reaches the target first, the stop first, or
+  neither within 1–24 hours — calibrated on 12 months of Binance 1-minute data, next to the options'
+  own view; far levels are marked `at_least`.
+
 ## 0.2.5 (2026-11-26)
 
 - `price_levels(ladder="daily_touch")`: the daily touch levels («Will Bitcoin reach $X on <day>?»), the

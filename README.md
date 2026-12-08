@@ -44,6 +44,7 @@ alerts = ol.whale_alerts(minutes=30, min_usd=1000)
 | `price_levels(asset, ladder, direction, size_usd)` | BTC / ETH price levels: Polymarket vs options, gap and usual range, fill at size | Premium |
 | `price_gap_history(market_id, days)` | Hourly Polymarket / options / gap for one level, 30 days | Premium |
 | `level_hits(asset, since, limit)` | BTC / ETH levels Binance touched, with the Polymarket resolution | Premium |
+| `target_vs_stop(asset, side, target, stop, hours)` | BTC / ETH trade: chance the target, the stop or neither is hit first within 1–24 h | Premium |
 
 All methods return the JSON response as a plain `dict`, exactly as the API sends it. Full field reference: [orcalayer.com/docs](https://orcalayer.com/docs).
 

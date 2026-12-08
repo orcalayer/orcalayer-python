@@ -457,6 +457,36 @@ class OrcaLayer:
         """
         return self._get("price-prediction/level-hits", {"asset": asset, "since": since, "limit": limit}, premium_only=True)
 
+    def target_vs_stop(
+        self,
+        asset: str,
+        side: str,
+        target: float,
+        stop: float,
+        hours: int = 3,
+    ) -> dict:
+        """Which comes first within ``hours``: the target, the stop or neither (Premium).
+
+        For a Bitcoin / Ethereum long or short with a target and a stop: the chance that the Binance
+        price reaches the target first, the stop first, or neither, three numbers that add up to 1.
+        ``data.calibrated`` = options volatility with the hour-of-day profile and volatility regimes,
+        fitted on 12 months of Binance 1-minute data; ``data.options_view`` = the options' own view.
+        ``data.target.at_least`` / ``data.stop.at_least`` = the level is more than 3 typical moves
+        away, so its chance is a lower bound. Market-implied odds, not advice.
+
+        Args:
+            asset: ``"BTC"`` or ``"ETH"``.
+            side: ``"long"`` (target above the price, stop below) or ``"short"`` (target below, stop above).
+            target: Target price, USD (Binance).
+            stop: Stop price, USD (Binance).
+            hours: Window, whole hours 1–24.
+        """
+        return self._get(
+            "price-prediction/race",
+            {"asset": asset, "side": side, "target": target, "stop": stop, "hours": hours},
+            premium_only=True,
+        )
+
     # ── Lifecycle ────────────────────────────────────────────────────────
 
     def close(self) -> None:
