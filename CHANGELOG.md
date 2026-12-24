@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.10 (2026-12-24)
+
+- `price_chance(type, deadline, …)`: OrcaLayer's own chance for one Bitcoin / Ethereum price question by Kalshi's or
+  Polymarket's settlement rules: a price at a time, between two prices, how high or low, X before Y.
+
 ## 0.2.9 (2026-12-24)
 
 - `price_levels(ladder="daily", day="all")`: the noon-close levels of the whole week, or of one New York day

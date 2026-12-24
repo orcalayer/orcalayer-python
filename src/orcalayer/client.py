@@ -474,6 +474,37 @@ class OrcaLayer:
         """
         return self._get(f"price-prediction/levels/{market_id}/gap-history", {"days": days}, premium_only=True)
 
+    def price_chance(
+        self,
+        type: str,
+        deadline: str,
+        *,
+        asset: str = "BTC",
+        level: float | None = None,
+        low: float | None = None,
+        high: float | None = None,
+        side: str | None = None,
+        rule: str = "kalshi",
+        opened: str | None = None,
+    ) -> dict:
+        """OrcaLayer's own chance for one Bitcoin / Ethereum price question, by Kalshi's or Polymarket's rules (Premium).
+
+        Args:
+            type: ``"at_time"``, ``"range"``, ``"touch"`` or ``"before"`` (the lower price before the upper one).
+            deadline: New York day ``YYYY-MM-DD`` or an ISO time with its zone.
+            asset: ``"BTC"`` or ``"ETH"``.
+            level: at_time and touch: the price, USD.
+            low, high: range and before: the two prices.
+            side: at_time: ``"above"`` (default) or ``"below"``.
+            rule: ``"kalshi"`` or ``"polymarket"``.
+            opened: touch and before: the day the market opened, to see whether a price was already reached.
+        """
+        return self._get(
+            "price-prediction/chance",
+            {"asset": asset, "type": type, "rule": rule, "level": level, "low": low, "high": high, "side": side, "deadline": deadline, "opened": opened},
+            premium_only=True,
+        )
+
     def level_hits(self, *, asset: str = "all", since: str | None = None, limit: int = 100) -> dict:
         """Bitcoin / Ethereum price levels Binance touched by the markets' own rule, newest first, 15 days (Premium).
 

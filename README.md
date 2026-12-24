@@ -41,6 +41,7 @@ alerts = ol.whale_alerts(minutes=30, min_usd=1000)
 | `wallet_positions(address)` | Open positions — full set in one response (the API ignores `limit`/`offset` and ordering; sort client-side) | Public |
 | `markets(q, category, min_volume, ...)` | Market search (accepts free text or a Polymarket URL) | Public |
 | `whale_alerts(minutes, min_usd, ...)` | Recent smart-whale trades feed | Premium |
+| `price_chance(type, deadline, asset, level, low, high, rule)` | Our own chance for one BTC / ETH price question by Kalshi's or Polymarket's rules | Premium |
 | `price_levels(asset, ladder, direction, size_usd)` | BTC / ETH price levels: Polymarket vs options, gap and usual range, fill at size | Premium |
 | `price_gap_history(market_id, days)` | Hourly Polymarket / options / gap for one level, 30 days | Premium |
 | `level_hits(asset, since, limit)` | BTC / ETH levels Binance touched, with the Polymarket resolution | Premium |
