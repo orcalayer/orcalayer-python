@@ -450,7 +450,8 @@ class OrcaLayer:
 
         Args:
             asset: ``"BTC"``, ``"ETH"`` or ``"all"``.
-            ladder: Comma-separated ``weekly``, ``monthly``, ``year``, ``daily``, ``daily_touch``
+            ladder: Comma-separated ``weekly``, ``monthly``, ``year``, ``quarterly`` (by each quarter end of the
+                coming year), ``daily``, ``daily_touch``
                 (reach / dip to a level on one day; the ids work in level_hit webhook filters); None for all.
             direction: ``"up"`` (reach) or ``"down"`` (dip to); None for both.
             size_usd: Order size for the fill estimate, USD 100–25,000.
@@ -494,7 +495,7 @@ class OrcaLayer:
         price reaches the target first, the stop first, or neither, three numbers that add up to 1.
         ``data.calibrated`` = options volatility with the hour-of-day profile and volatility regimes,
         fitted on 12 months of Binance 1-minute data; ``data.options_view`` = the options' own view.
-        ``data.target.at_least`` / ``data.stop.at_least`` = the level is more than 3 typical moves
+        ``data.target.at_least`` / ``data.stop.at_least`` = the level is more than 3 (BTC) or 6 (ETH) typical moves
         away, so its chance is a lower bound. Market-implied odds, not advice.
 
         Args:

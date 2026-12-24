@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.8 (2026-12-24)
+
+- `price_levels(ladder="quarterly")`: one level by each quarter end of the coming year («Will Bitcoin hit $100k by
+  June 30, 2027?»). Every level now carries `rule` (`touch` or `close_above`), `day` (daily ladders) and `quarter`
+  (`2027-Q1`), and `options.computed_until` when well-quoted options end up to 7 days before the deadline.
+- `target_vs_stop()`: `at_least` marks levels more than 3 (BTC) or 6 (ETH) typical moves away.
+
 ## 0.2.7 (2026-12-08)
 
 - Track this trade (Premium): `track_trade(asset, side, target, stop, hours)` records a Bitcoin / Ethereum
