@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.9 (2026-12-24)
+
+- `price_levels(ladder="daily", day="all")`: the noon-close levels of the whole week, or of one New York day
+  (`day="2026-12-26"`). On the daily ladders `calibrated` carries OrcaLayer's own chance next to Polymarket's.
+
 ## 0.2.8 (2026-12-24)
 
 - `price_levels(ladder="quarterly")`: one level by each quarter end of the coming year («Will Bitcoin hit $100k by

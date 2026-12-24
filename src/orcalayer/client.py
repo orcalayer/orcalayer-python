@@ -441,6 +441,7 @@ class OrcaLayer:
         ladder: str | None = None,
         direction: str | None = None,
         size_usd: float = 1000,
+        day: str | None = None,
     ) -> dict:
         """Polymarket Bitcoin / Ethereum price levels with OrcaLayer's numbers (Premium).
 
@@ -455,10 +456,12 @@ class OrcaLayer:
                 (reach / dip to a level on one day; the ids work in level_hit webhook filters); None for all.
             direction: ``"up"`` (reach) or ``"down"`` (dip to); None for both.
             size_usd: Order size for the fill estimate, USD 100–25,000.
+            day: Daily ladders only: a New York day ``YYYY-MM-DD`` or ``"all"`` (noon closes up to a week ahead);
+                None = the nearest noon close and today's touch levels.
         """
         return self._get(
             "price-prediction/levels",
-            {"asset": asset, "ladder": ladder, "direction": direction, "size_usd": size_usd},
+            {"asset": asset, "ladder": ladder, "direction": direction, "size_usd": size_usd, "day": day},
             premium_only=True,
         )
 
