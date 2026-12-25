@@ -6,6 +6,14 @@
   category too, and what the same stake on every resolved position would have made.
 - `backtest(address, ...)` (Premium): the resolved positions of one wallet, page by page.
 
+### API correction, 25 December 2026
+
+This package had no method for these two calls before 0.2.12, so this concerns answers requested directly from the API.
+Until 25 December the API's `/whale/{address}/backtest` showed some positions on the wrong side, with the result and the sign of the P&L
+reversed, mostly positions last traded between October 2024 and May 2026. In `/whale/{address}/history`, `current_pnl` had the wrong sign for
+positions the wallet had sold. Both are fixed on the server. If you saved answers from before 17:00 UTC that day, request them again. Which fields
+changed: https://orcalayer.com/docs/api#backtest-correction
+
 ## 0.2.11 (2026-12-25)
 
 - `wallet_year(address, year=2026)`: a wallet's year in review: realized P&L after exchange fees (`None` when it cannot
