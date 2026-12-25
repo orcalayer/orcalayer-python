@@ -12,7 +12,7 @@ OrcaLayer is an analytics layer on top of Polymarket's free Data API: the offici
 pip install orcalayer
 ```
 
-Requires Python 3.10+. Single dependency: `httpx`.
+Requires Python 3.10+. Single dependency: `httpx`. For TypeScript there is the same client on npm: [`npm install orcalayer`](https://github.com/orcalayer/orcalayer-js).
 
 ## Quickstart
 
@@ -41,6 +41,7 @@ alerts = ol.whale_alerts(minutes=30, min_usd=1000)
 | `wallet_year(address, year=2026)` | A wallet's year in review: P&L after fees, volume, markets won, best and worst market | Public |
 | `wallet_positions(address)` | Open positions — full set in one response (the API ignores `limit`/`offset` and ordering; sort client-side) | Public |
 | `markets(q, category, min_volume, ...)` | Market search (accepts free text or a Polymarket URL) | Public |
+| `market(id)` | One market: prices, smart-money consensus and the largest holders (id, slug or condition id) | Public |
 | `whale_alerts(minutes, min_usd, ...)` | Recent smart-whale trades feed | Premium |
 | `price_chance(type, deadline, asset, level, low, high, rule)` | Our own chance for one BTC / ETH price question by Kalshi's or Polymarket's rules | Premium |
 | `price_levels(asset, ladder, direction, size_usd)` | BTC / ETH price levels: Polymarket vs options, gap and usual range, fill at size | Premium |
