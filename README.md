@@ -38,6 +38,7 @@ alerts = ol.whale_alerts(minutes=30, min_usd=1000)
 |---|---|---|
 | `leaderboard(sort, category, limit, ...)` | Smart-whale leaderboard with server-side filters | Public |
 | `wallet_overview(address)` | Wallet profile + trading stats (accepts 0x address or nickname) | Public |
+| `wallet_year(address, year=2026)` | A wallet's year in review: P&L after fees, volume, markets won, best and worst market | Public |
 | `wallet_positions(address)` | Open positions — full set in one response (the API ignores `limit`/`offset` and ordering; sort client-side) | Public |
 | `markets(q, category, min_volume, ...)` | Market search (accepts free text or a Polymarket URL) | Public |
 | `whale_alerts(minutes, min_usd, ...)` | Recent smart-whale trades feed | Premium |

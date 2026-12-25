@@ -332,6 +332,19 @@ class OrcaLayer:
         """
         return self._get(f"wallet/{address}/overview", poll=poll)
 
+    def wallet_year(self, address: str, year: int = 2026) -> dict:
+        """A wallet's year on Polymarket (free, no key: 30 new wallets a day).
+
+        ``realized_pnl_usd`` is after exchange fees and is ``None`` when ``pnl_complete`` is False: the result could not be
+        confirmed as complete. ``won_share`` needs 10 resolved markets. ``best_market`` and ``worst_market`` are results of the
+        whole position, including trades made before the year. ``status`` is ``"no_activity"`` for a wallet without trades in the
+        year. The first call for a wallet takes 2-5 s, up to half a minute for very active ones; use a client with
+        ``timeout=60`` for those.
+
+        ``address`` must be a 0x address; only 2026 is available.
+        """
+        return self._get(f"wallet/{address}/year/{int(year)}")
+
     def wallet_positions(self, address: str, *, limit: int = 200, offset: int = 0) -> dict:
         """Open positions for a wallet.
 

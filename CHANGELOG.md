@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.11 (2026-12-25)
+
+- `wallet_year(address, year=2026)`: a wallet's year in review: realized P&L after exchange fees (`None` when it cannot
+  be confirmed as complete), volume in dollars, markets traded and won, the best and the worst market. Free, no key:
+  30 new wallets a day.
+
 ## 0.2.10 (2026-12-24)
 
 - `price_chance(type, deadline, …)`: OrcaLayer's own chance for one Bitcoin / Ethereum price question by Kalshi's or
