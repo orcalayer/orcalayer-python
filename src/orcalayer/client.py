@@ -227,14 +227,14 @@ class OrcaLayer:
                     resp.status_code, resp.text, note="Response body is not valid JSON."
                 ) from exc
 
-    def _premium_write(self, method: str, path: str, body: dict[str, Any] | None = None) -> dict:
+    def _premium_write(self, method: str, path: str, body: dict[str, Any] | None = None, *, timeout: float | None = None) -> dict:
         """POST / DELETE on a Premium endpoint (0.2.7, «Track this trade»). Always with the key, no anonymous fallback and no
         automatic retry: a write must not run twice."""
         if not self.api_key:
             raise PremiumRequiredError(path)
         url = f"{self.base_url}{PREMIUM_PREFIX}/{path}"
         try:
-            resp = self._client.request(method, url, json=body)
+            resp = self._client.request(method, url, json=body, timeout=timeout if timeout is not None else httpx.USE_CLIENT_DEFAULT)
         except httpx.HTTPError as exc:
             raise OrcaLayerError(f"Request to {url} failed: {exc}") from exc
         if resp.status_code == 429:
@@ -557,6 +557,55 @@ class OrcaLayer:
             {"asset": asset, "side": side, "target": target, "stop": stop, "hours": hours},
             premium_only=True,
         )
+
+    def backtest(
+        self,
+        address: str,
+        *,
+        limit: int = 500,
+        offset: int = 0,
+        since: str | None = None,
+        until: str | None = None,
+        slug_prefix: str | None = None,
+    ) -> dict:
+        """A wallet's resolved positions, newest first: side, entry price, result and P&L after fees (Premium).
+
+        Only what the wallet still held when the market closed. ``summary`` covers the returned page; for whole wallets use
+        :meth:`backtest_batch`. ``has_more`` tells whether another ``offset`` is needed.
+
+        Args:
+            address: 0x address.
+            limit: 1-1000 positions.
+            since, until: ``"YYYY-MM-DD"`` (UTC), by the wallet's last trade in the market.
+            slug_prefix: market slug prefix, for example ``"mlb-"``.
+        """
+        return self._get(f"whale/{address}/backtest", {"limit": limit, "offset": offset, "since": since, "until": until, "slug_prefix": slug_prefix}, premium_only=True)
+
+    def backtest_batch(
+        self,
+        addresses: list[str],
+        *,
+        since: str | None = None,
+        until: str | None = None,
+        slug_prefix: str | None = None,
+        stake_usd: float = 100,
+        slippage_cents: float = 1,
+        include_positions: bool = False,
+        positions_limit: int = 100,
+    ) -> dict:
+        """The backtest of up to 50 wallets in one call (Premium).
+
+        Per wallet in ``results``: ``summary`` over the whole selected period, by category too, and ``copy``: what the same
+        ``stake_usd`` on every resolved position would have made, bought at the wallet's average entry price plus
+        ``slippage_cents`` and held until the market resolved. Read ``assumptions`` in the answer: past results, not a promise.
+
+        Check ``status`` of each wallet: ``ok``, ``not_found``, ``error``, or ``computing`` (a very large wallet, repeat the call
+        after ``retry_after_seconds``). Each wallet counts as one request of the daily limit; two batches at a time. One call can
+        take half a minute, so it waits up to 90 seconds whatever the client's ``timeout``. Not retried by itself.
+        """
+        body = {"addresses": list(addresses), "since": since, "until": until, "slug_prefix": slug_prefix, "stake_usd": stake_usd, "slippage_cents": slippage_cents,
+                "include_positions": include_positions, "positions_limit": positions_limit}
+        return self._premium_write("POST", "whales/backtest/batch", {k: v for k, v in body.items() if v is not None}, timeout=90.0)
 
     def track_trade(
         self,

@@ -177,3 +177,30 @@ def test_public_fallback_is_sticky():
     ol.leaderboard(limit=1)  # sticky: straight to public, no second premium hit
     assert len(seen) == 3
     assert "/api/v2/" in seen[2][0] and seen[2][1] is None
+
+
+def test_backtest_batch_body_and_no_retry():
+    import json
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json={"results": []}) if len(seen) == 1 else httpx.Response(429, headers={"Retry-After": "5"}, json={"error": "Not enough requests left"})
+
+    ol = OrcaLayer(api_key="sk_orca_TESTONLY")
+    ol._client = httpx.Client(transport=httpx.MockTransport(handler), headers={"Authorization": "Bearer sk_orca_TESTONLY"}, timeout=30.0)
+    ol.backtest_batch(["0xa", "0xb"], since="2026-06-01", stake_usd=25)
+    assert (seen[0].method, seen[0].url.path) == ("POST", "/api/public/v1/whales/backtest/batch")
+    assert json.loads(seen[0].content) == {"addresses": ["0xa", "0xb"], "since": "2026-06-01", "stake_usd": 25, "slippage_cents": 1, "include_positions": False, "positions_limit": 100}
+    assert seen[0].extensions["timeout"]["read"] == 90.0
+    with pytest.raises(RateLimitError):
+        ol.backtest_batch(["0xa"])
+    assert len(seen) == 2
+
+
+def test_other_writes_keep_the_client_timeout():
+    seen = []
+    ol = OrcaLayer(api_key="sk_orca_TESTONLY")
+    ol._client = httpx.Client(transport=httpx.MockTransport(lambda r: (seen.append(r), httpx.Response(200, json={}))[1]), timeout=30.0)
+    ol.cancel_trade(1)
+    assert seen[0].extensions["timeout"]["read"] == 30.0

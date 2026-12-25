@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.12 (2026-12-25)
+
+- `backtest_batch(addresses, ...)` (Premium): up to 50 wallets in one call. A summary over the whole period per wallet, by
+  category too, and what the same stake on every resolved position would have made.
+- `backtest(address, ...)` (Premium): the resolved positions of one wallet, page by page.
+
 ## 0.2.11 (2026-12-25)
 
 - `wallet_year(address, year=2026)`: a wallet's year in review: realized P&L after exchange fees (`None` when it cannot
