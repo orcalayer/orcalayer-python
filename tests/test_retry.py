@@ -232,11 +232,11 @@ def test_copy_calculator_names_defaults_and_both_bases():
     old._client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(403, json={"detail": {"error": "Free covers the last 90 days", "code": "pro_dates"}})), timeout=30.0)
     with pytest.raises(AuthenticationError, match=r"needs a Premium API key \(HTTP 403\)\. Server said: Free covers the last 90 days\."):
         old.copy_calculator("0xa", since="2026-06-03")
-    paid.copy_calculator("0xa", budget=500, bet=10, since="2026-06-03", until="2026-07-01", way="hand", category="ESPORTS", cap_cents=5, price_min=20, price_max=80, min_usd=100, rows=True)
+    paid.copy_calculator("0xa", budget=500, bet=10, since="2026-06-03", until="2026-07-01", way="hand", category="ESPORTS", cap_cents=5, price_min=20, price_max=80, min_usd=100, rows=True, hold=True)
     assert str(seen[0].url) == "https://orcalayer.com/api/v2/wallet/0xa/copy-calculator?budget=1000&bet=50&way=bot"
     assert seen[1].url.path == "/api/public/v1/wallet/0xa/copy-calculator"
     assert dict(seen[1].url.params) == {"budget": "500", "bet": "10", "from": "2026-06-03", "to": "2026-07-01", "way": "hand", "category": "ESPORTS", "cap": "5",
-                                        "price_min": "20", "price_max": "80", "min_usd": "100", "rows": "true"}
+                                        "price_min": "20", "price_max": "80", "min_usd": "100", "rows": "true", "hold": "true"}
 
 
 def test_usage_needs_a_key_and_asks_for_recent_only_when_told():

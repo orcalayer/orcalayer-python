@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.16 (2026-12-26)
+
+- `copy_calculator(..., hold=True)`: every bet is kept to the settlement, the wallet's sales are not repeated.
+- On the server: `min_usd` buys at the moment the wallet's purchases in a market reach the sum, at the price after that purchase. Before
+  26 December 18:30 UTC it took the price after the first purchase of a bet that grew later, which made such results look better.
+
 ## 0.2.15 (2026-12-26)
 
 - `copy_calculator(address, budget=1000, bet=50, ...)`: what a budget would have become copying a wallet with a fixed bet, 5 seconds,

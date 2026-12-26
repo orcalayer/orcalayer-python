@@ -374,6 +374,7 @@ class OrcaLayer:
         price_max: float | None = None,
         min_usd: float | None = None,
         rows: bool = False,
+        hold: bool = False,
     ) -> dict:
         """What a budget would have become copying this wallet: one bet of a fixed size per market, on the first side it bought,
         out when it sold the same share or at settlement, the taker fee included.
@@ -391,12 +392,15 @@ class OrcaLayer:
             category: for example ``"ESPORTS"`` or ``"SPORTS,CRYPTO"``.
             cap_cents: dearer than the wallet's price by more than this is not bought (other than 2: Premium).
             price_min, price_max: the wallet's entry price, cents (Premium).
-            min_usd: only bets the wallet put at least this much into (Premium).
+            min_usd: buy only when the wallet's purchases in a market have reached this sum, at the price after that
+                purchase (Premium).
             rows: also return every bet with what happened to it (Premium).
+            hold: keep every bet to the settlement instead of selling when the wallet sells.
         """
         return self._get(f"wallet/{address}/copy-calculator", {
             "budget": budget, "bet": bet, "from": since, "to": until, "way": way, "category": category, "cap": None if cap_cents == 2 else cap_cents,
-            "price_min": price_min, "price_max": price_max, "min_usd": min_usd, "rows": "true" if rows else None})
+            "price_min": price_min, "price_max": price_max, "min_usd": min_usd, "rows": "true" if rows else None,
+            "hold": "true" if hold else None})
 
     def markets(
         self,
