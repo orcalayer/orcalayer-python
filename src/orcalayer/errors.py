@@ -20,13 +20,13 @@ class PremiumRequiredError(OrcaLayerError):
 
 
 class AuthenticationError(OrcaLayerError):
-    """The API key was rejected (HTTP 401/403)."""
+    """The API key was rejected, or this request needs one (HTTP 401/403)."""
 
-    def __init__(self, status_code: int, detail: str = "", hint: str = ""):
-        msg = f"API key rejected (HTTP {status_code})."
+    def __init__(self, status_code: int, detail: str = "", hint: str = "", *, had_key: bool = True):
+        msg = f"API key rejected (HTTP {status_code})." if had_key else f"This request needs a Premium API key (HTTP {status_code})."
         if detail:
-            msg += f" Server said: {detail}"
-        msg += f" Check your key at https://orcalayer.com/settings or get one at {PRICING_URL}."
+            msg += f" Server said: {detail.rstrip('.')}."
+        msg += f" Check your key at https://orcalayer.com/settings or get one at {PRICING_URL}." if had_key else f" Get one at {PRICING_URL}."
         if hint:
             msg += f" {hint}"
         super().__init__(msg)

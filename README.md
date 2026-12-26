@@ -42,6 +42,7 @@ alerts = ol.whale_alerts(minutes=30, min_usd=1000)
 | `wallet_positions(address)` | Open positions — full set in one response (the API ignores `limit`/`offset` and ordering; sort client-side) | Public |
 | `markets(q, category, min_volume, ...)` | Market search (accepts free text or a Polymarket URL) | Public |
 | `market(id)` | One market: prices, smart-money consensus and the largest holders (id, slug or condition id) | Public |
+| `copy_calculator(address, budget, bet, ...)` | What a budget would have become copying a wallet with a fixed bet, fees included: the last 90 days; with a Premium key since June 2026, with every bet | Public |
 | `whale_alerts(minutes, min_usd, ...)` | Recent smart-whale trades feed | Premium |
 | `wallet_changes(wallets, cursor)` | What up to 500 wallets traded since your last call, in one request | Premium |
 | `backtest_batch(addresses, stake_usd=100, ...)` | Resolved positions of up to 50 wallets in one call: totals by category and the result of copying them at an equal stake | Premium |

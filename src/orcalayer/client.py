@@ -206,12 +206,13 @@ class OrcaLayer:
                     self._public_fallback_sticky = True
                     self._warn_public_fallback(resp.status_code)
                     continue
+                needs_key = resp.status_code == 403 and not self.api_key   # free for everyone, this setting of it is not
                 hint = (
-                    "" if premium_only
+                    "" if premium_only or needs_key
                     else "Note: this endpoint also works without an API key "
                          "(anonymous access, lower limits)."
                 )
-                raise AuthenticationError(resp.status_code, _detail(resp), hint=hint)
+                raise AuthenticationError(resp.status_code, _detail(resp), hint=hint, had_key=not needs_key)
 
             if resp.status_code >= 500:
                 raise ServerError(resp.status_code, resp.text)
@@ -357,6 +358,45 @@ class OrcaLayer:
         return self._get(
             f"wallet/{address}/positions", {"limit": limit, "offset": offset}
         )
+
+    def copy_calculator(
+        self,
+        address: str,
+        *,
+        budget: float = 1000,
+        bet: float = 50,
+        since: str | None = None,
+        until: str | None = None,
+        way: str = "bot",
+        category: str | None = None,
+        cap_cents: float = 2,
+        price_min: float | None = None,
+        price_max: float | None = None,
+        min_usd: float | None = None,
+        rows: bool = False,
+    ) -> dict:
+        """What a budget would have become copying this wallet: one bet of a fixed size per market, on the first side it bought,
+        out when it sold the same share or at settlement, the taker fee included.
+
+        Without a key: the last 90 days, 20 new wallets an hour. With a Premium key: since 2026-06-03, and the settings marked
+        Premium. Read ``status`` first: ``ok`` has ``result`` (your money), ``own`` (the same bets at the wallet's own price),
+        ``ways`` and ``chart``; ``few``, ``maker``, ``many`` and ``too_many`` say why there is no number; ``busy`` = ask again in
+        a minute. Past results do not predict the next period.
+
+        Args:
+            address: 0x address or nickname.
+            budget, bet: USD; the bet is the same in every market and does not grow with the profit.
+            since, until: ``"YYYY-MM-DD"`` (UTC); 90 days ago and today by default.
+            way: ``"bot"`` (5 seconds behind the wallet, 10 during a game), ``"hand"`` (1 minute), ``"later5"`` or ``"later30"``.
+            category: for example ``"ESPORTS"`` or ``"SPORTS,CRYPTO"``.
+            cap_cents: dearer than the wallet's price by more than this is not bought (other than 2: Premium).
+            price_min, price_max: the wallet's entry price, cents (Premium).
+            min_usd: only bets the wallet put at least this much into (Premium).
+            rows: also return every bet with what happened to it (Premium).
+        """
+        return self._get(f"wallet/{address}/copy-calculator", {
+            "budget": budget, "bet": bet, "from": since, "to": until, "way": way, "category": category, "cap": None if cap_cents == 2 else cap_cents,
+            "price_min": price_min, "price_max": price_max, "min_usd": min_usd, "rows": "true" if rows else None})
 
     def markets(
         self,
@@ -725,6 +765,8 @@ def _retry_after_seconds(resp: httpx.Response) -> float:
 
 def _detail(resp: httpx.Response) -> str:
     try:
-        return str(resp.json().get("error", ""))
+        body = resp.json()
+        inner = body.get("detail")
+        return str(body.get("error") or (inner.get("error") if isinstance(inner, dict) else "") or "")
     except Exception:
         return ""
