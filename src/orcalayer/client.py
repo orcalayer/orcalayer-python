@@ -607,6 +607,32 @@ class OrcaLayer:
                 "include_positions": include_positions, "positions_limit": positions_limit}
         return self._premium_write("POST", "whales/backtest/batch", {k: v for k, v in body.items() if v is not None}, timeout=90.0)
 
+    def wallet_changes(
+        self,
+        wallets: list[str],
+        cursor: str | None = None,
+        *,
+        since: int | None = None,
+        min_usd: float = 0,
+        trades: bool = True,
+    ) -> dict:
+        """What up to 500 wallets traded since your last call (Premium), instead of asking for their positions again.
+
+        Send back ``cursor`` of the last answer; without it the feed starts from now, or from ``since``. ``changed`` has one row
+        for each wallet that traded, ``trades`` the trades, oldest first. ``has_more`` = ask again at once, otherwise after
+        ``next_poll_s`` seconds. Nothing is skipped and nothing comes twice. One call is one request of the limits.
+        A cursor older than 24 hours raises :class:`APIError` (HTTP 410): read the positions again, start without a cursor.
+
+        Args:
+            wallets: 0x addresses, up to 500; the list may change between calls.
+            cursor: the cursor of the last answer, unchanged.
+            since: instead of a cursor, Unix seconds within the last 24 hours.
+            min_usd: leaves smaller trades out of ``trades``; ``changed`` counts all of them.
+            trades: ``False`` returns only which wallets changed.
+        """
+        body = {"wallets": list(wallets), "cursor": cursor, "since": since, "min_usd": min_usd or None, "trades": None if trades else False}
+        return self._premium_write("POST", "wallets/changes", {k: v for k, v in body.items() if v is not None})
+
     def track_trade(
         self,
         asset: str,

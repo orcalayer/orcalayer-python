@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.14 (2026-12-26)
+
+- `wallet_changes(wallets, cursor)` (Premium): what up to 500 wallets traded since your last call, in one request. Send back the
+  cursor of the last answer; nothing is skipped and nothing comes twice.
+
 ## 0.2.13 (2026-12-26)
 
 - `usage(recent=0)`: requests today against the daily limit, 30 days, the errors of the last 7 days with what to do about each.

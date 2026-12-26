@@ -199,6 +199,26 @@ def test_backtest_batch_body_and_no_retry():
     assert len(seen) == 2
 
 
+def test_wallet_changes_body_cursor_and_no_retry():
+    import json
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json={"cursor": "c2"}) if len(seen) < 3 else httpx.Response(410, json={"error": "old", "code": "cursor_expired"})
+
+    ol = OrcaLayer(api_key="sk_orca_TESTONLY")
+    ol._client = httpx.Client(transport=httpx.MockTransport(handler), timeout=30.0)
+    cursor = ol.wallet_changes(["0xa"])["cursor"]
+    ol.wallet_changes(["0xa", "0xb"], cursor, min_usd=5, trades=False)
+    assert seen == [{"wallets": ["0xa"]}, {"wallets": ["0xa", "0xb"], "cursor": "c2", "min_usd": 5, "trades": False}]
+    with pytest.raises(APIError) as e:
+        ol.wallet_changes(["0xa"], "c1")
+    assert e.value.status_code == 410 and len(seen) == 3
+    with pytest.raises(PremiumRequiredError):
+        OrcaLayer(api_key="").wallet_changes(["0xa"])
+
+
 def test_usage_needs_a_key_and_asks_for_recent_only_when_told():
     seen = []
     ol = OrcaLayer(api_key="sk_orca_TESTONLY")

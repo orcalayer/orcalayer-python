@@ -43,6 +43,7 @@ alerts = ol.whale_alerts(minutes=30, min_usd=1000)
 | `markets(q, category, min_volume, ...)` | Market search (accepts free text or a Polymarket URL) | Public |
 | `market(id)` | One market: prices, smart-money consensus and the largest holders (id, slug or condition id) | Public |
 | `whale_alerts(minutes, min_usd, ...)` | Recent smart-whale trades feed | Premium |
+| `wallet_changes(wallets, cursor)` | What up to 500 wallets traded since your last call, in one request | Premium |
 | `backtest_batch(addresses, stake_usd=100, ...)` | Resolved positions of up to 50 wallets in one call: totals by category and the result of copying them at an equal stake | Premium |
 | `backtest(address, since, until, ...)` | One wallet's resolved positions, page by page | Premium |
 | `usage(recent=0)` | Your API usage today against the limit, 30 days, errors with what to do | Any API key |
