@@ -45,6 +45,7 @@ alerts = ol.whale_alerts(minutes=30, min_usd=1000)
 | `whale_alerts(minutes, min_usd, ...)` | Recent smart-whale trades feed | Premium |
 | `backtest_batch(addresses, stake_usd=100, ...)` | Resolved positions of up to 50 wallets in one call: totals by category and the result of copying them at an equal stake | Premium |
 | `backtest(address, since, until, ...)` | One wallet's resolved positions, page by page | Premium |
+| `usage(recent=0)` | Your API usage today against the limit, 30 days, errors with what to do | Any API key |
 | `price_chance(type, deadline, asset, level, low, high, rule)` | Our own chance for one BTC / ETH price question by Kalshi's or Polymarket's rules | Premium |
 | `price_levels(asset, ladder, direction, size_usd)` | BTC / ETH price levels: Polymarket vs options, gap and usual range, fill at size | Premium |
 | `price_gap_history(market_id, days)` | Hourly Polymarket / options / gap for one level, 30 days | Premium |

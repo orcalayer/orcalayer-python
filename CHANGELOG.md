@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.13 (2026-12-26)
+
+- `usage(recent=0)`: requests today against the daily limit, 30 days, the errors of the last 7 days with what to do about each.
+  Needs an API key; the call itself is free. The same page for people: https://orcalayer.com/settings/developer
+
 ## 0.2.12 (2026-12-25)
 
 - `backtest_batch(addresses, ...)` (Premium): up to 50 wallets in one call. A summary over the whole period per wallet, by

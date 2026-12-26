@@ -656,6 +656,17 @@ class OrcaLayer:
         """Cancel a tracked trade within 60 seconds of recording (Premium; an API key, not an OAuth token)."""
         return self._premium_write("DELETE", f"price-prediction/trades/{int(trade_id)}")
 
+    def usage(self, recent: int = 0) -> dict:
+        """What your account used: requests today against the daily limit and when it starts again, 30 days by day and by
+        address, and the errors of the last 7 days with what to do about each (needs an API key).
+
+        Free: the call is not counted on any limit, up to 60 a minute. It answers also when your plan has ended.
+
+        Args:
+            recent: also return the last N requests, up to 100.
+        """
+        return self._get("key/usage", {"recent": recent or None}, premium_only=True)
+
     # ── Lifecycle ────────────────────────────────────────────────────────
 
     def close(self) -> None:

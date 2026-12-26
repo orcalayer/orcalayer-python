@@ -9,6 +9,7 @@ from orcalayer import (
     OrcaLayer,
     RateLimitError,
     WalletComputingError,
+    PremiumRequiredError,
 )
 
 
@@ -196,6 +197,17 @@ def test_backtest_batch_body_and_no_retry():
     with pytest.raises(RateLimitError):
         ol.backtest_batch(["0xa"])
     assert len(seen) == 2
+
+
+def test_usage_needs_a_key_and_asks_for_recent_only_when_told():
+    seen = []
+    ol = OrcaLayer(api_key="sk_orca_TESTONLY")
+    ol._client = httpx.Client(transport=httpx.MockTransport(lambda r: (seen.append(r), httpx.Response(200, json={"today": {}}))[1]), timeout=30.0)
+    ol.usage()
+    ol.usage(recent=20)
+    assert [str(r.url).split("orcalayer.com")[1] for r in seen] == ["/api/public/v1/key/usage", "/api/public/v1/key/usage?recent=20"]
+    with pytest.raises(PremiumRequiredError):
+        OrcaLayer(api_key="").usage()
 
 
 def test_other_writes_keep_the_client_timeout():
