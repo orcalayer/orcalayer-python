@@ -219,7 +219,7 @@ class OrcaLayer:
 
             if resp.status_code >= 400:
                 # 404/400/422 and friends — typed, with the body preserved.
-                raise APIError(resp.status_code, resp.text)
+                raise APIError(resp.status_code, resp.text, said=_detail(resp))
 
             try:
                 return resp.json()
@@ -245,7 +245,7 @@ class OrcaLayer:
         if resp.status_code >= 500:
             raise ServerError(resp.status_code, resp.text)
         if resp.status_code >= 400:
-            raise APIError(resp.status_code, resp.text)
+            raise APIError(resp.status_code, resp.text, said=_detail(resp))
         try:
             return resp.json()
         except ValueError as exc:
@@ -768,9 +768,13 @@ def _retry_after_seconds(resp: httpx.Response) -> float:
 
 
 def _detail(resp: httpx.Response) -> str:
+    """What the server said, in its own words: every shape its refusals come in"""
     try:
         body = resp.json()
         inner = body.get("detail")
-        return str(body.get("error") or (inner.get("error") if isinstance(inner, dict) else "") or "")
+        if isinstance(inner, list):  # wrong parameters: [{"loc": ["query", "deadline"], "msg": "Field required"}]
+            inner = "; ".join(f"{'.'.join(str(x) for x in e['loc'][1:])}: {e['msg']}" for e in inner[:5])
+        said = body.get("error") or (inner.get("error") if isinstance(inner, dict) else inner)
+        return said if isinstance(said, str) else ""
     except Exception:
         return ""

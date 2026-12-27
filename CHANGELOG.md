@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.17 (2026-12-27)
+
+- A refused request says why in the server's words: `OrcaLayer API: Per bet: from $1 (HTTP 400)` instead of "Unexpected OrcaLayer API
+  response" and a piece of JSON. The exception types, `status_code` and `body` are the same.
+- On the server: closed positions include the ones a wallet never redeemed (`unclaimed`), and `pnl_7d` / `pnl_24h_realized` in the
+  wallet overview are the last 7 full UTC days and the last one, up to the new `pnl_day`.
+
 ## 0.2.16 (2026-12-26)
 
 - `copy_calculator(..., hold=True)`: every bet is kept to the settlement, the wallet's sales are not repeated.

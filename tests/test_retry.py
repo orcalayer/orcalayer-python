@@ -90,6 +90,20 @@ def test_unhandled_4xx_raises_api_error():
     assert "no such market" in exc.value.body
 
 
+@pytest.mark.parametrize("status, body, said", [
+    (404, {"detail": "unknown city: atlantis"}, "OrcaLayer API: unknown city: atlantis (HTTP 404)"),
+    (400, {"detail": {"error": "Per bet: from $1", "code": "bet"}}, "OrcaLayer API: Per bet: from $1 (HTTP 400)"),
+    (404, {"error": "Endpoint not available in public API", "path": "x"}, "OrcaLayer API: Endpoint not available in public API (HTTP 404)"),
+    (422, {"detail": [{"loc": ["query", "type"], "msg": "Field required"}, {"loc": ["query", "deadline"], "msg": "Field required"}]},
+     "OrcaLayer API: type: Field required; deadline: Field required (HTTP 422)"),
+    (418, {"weird": 1}, "Unexpected OrcaLayer API response (HTTP 418). Body: {"),
+])
+def test_the_error_says_what_the_server_said(status, body, said):
+    with pytest.raises(APIError) as exc:
+        make_client([httpx.Response(status, json=body)]).markets(limit=1)
+    assert str(exc.value).startswith(said) and exc.value.body
+
+
 def test_invalid_json_on_200_raises_api_error():
     ol = make_client([
         httpx.Response(200, text="<html>not json</html>"),

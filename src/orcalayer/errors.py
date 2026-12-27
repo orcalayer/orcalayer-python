@@ -34,14 +34,17 @@ class AuthenticationError(OrcaLayerError):
 
 
 class APIError(OrcaLayerError):
-    """Unexpected API response: an unhandled 4xx, or a body that is not JSON."""
+    """The API refused the request (400, 404, 410, 422 ...), or its body is not JSON. The message has the server's words."""
 
-    def __init__(self, status_code: int, body: str = "", note: str = ""):
-        msg = f"Unexpected OrcaLayer API response (HTTP {status_code})."
-        if note:
-            msg += f" {note}"
-        if body:
-            msg += f" Body: {body[:200]}"
+    def __init__(self, status_code: int, body: str = "", note: str = "", *, said: str = ""):
+        if said:
+            msg = f"OrcaLayer API: {said[:400]} (HTTP {status_code})"
+        else:
+            msg = f"Unexpected OrcaLayer API response (HTTP {status_code})."
+            if note:
+                msg += f" {note}"
+            if body:
+                msg += f" Body: {body[:200]}"
         super().__init__(msg)
         self.status_code = status_code
         self.body = body
