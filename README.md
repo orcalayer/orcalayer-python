@@ -69,6 +69,8 @@ Runnable scripts in [examples/](examples/) — each is self-contained and runs a
 | [find_consensus_markets.py](examples/find_consensus_markets.py) | Markets where smart whales are clustering, with filters | No |
 | [whale_alerts_feed.py](examples/whale_alerts_feed.py) | Recent smart-whale trades feed (shows the Premium path) | Yes |
 
+A complete program on the API: [polymarket-copy-bot](https://github.com/orcalayer/polymarket-copy-bot) follows one wallet live, on paper only.
+
 ## Behavior notes
 
 - **Rate limits**: on HTTP 429 the client reads `Retry-After` and retries with exponential backoff (default 3 attempts). Disable with `OrcaLayer(retry_on_rate_limit=False)`. A `Retry-After` beyond 5 minutes signals the anonymous daily cap rather than a burst — the client then raises `RateLimitError` immediately instead of retrying.
