@@ -213,6 +213,29 @@ def test_backtest_batch_body_and_no_retry():
     assert len(seen) == 2
 
 
+def test_smart_history_body_and_key():
+    import datetime
+    import json
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((request.url.path, json.loads(request.content)))
+        return httpx.Response(200, json={"wallets": []}) if len(seen) < 4 else httpx.Response(400, json={"error": "date: a day as YYYY-MM-DD"})
+
+    ol = OrcaLayer(api_key="sk_orca_TESTONLY")
+    ol._client = httpx.Client(transport=httpx.MockTransport(handler), timeout=30.0)
+    ol.smart_history(["0xa"])
+    ol.smart_history(("0xa", "0xb"), "2026-11-01")
+    ol.smart_history(["0xa"], datetime.date(2026, 11, 1))
+    assert {p for p, _ in seen} == {"/api/public/v1/wallets/smart-history"}
+    assert [b for _, b in seen] == [{"wallets": ["0xa"]}, {"wallets": ["0xa", "0xb"], "date": "2026-11-01"}, {"wallets": ["0xa"], "date": "2026-11-01"}]
+    with pytest.raises(APIError) as e:
+        ol.smart_history(["0xa"], "01.11.2026")
+    assert e.value.status_code == 400 and len(seen) == 4
+    with pytest.raises(PremiumRequiredError):
+        OrcaLayer(api_key="").smart_history(["0xa"])
+
+
 def test_wallet_changes_body_cursor_and_no_retry():
     import json
     seen = []

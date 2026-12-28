@@ -677,6 +677,22 @@ class OrcaLayer:
         body = {"wallets": list(wallets), "cursor": cursor, "since": since, "min_usd": min_usd or None, "trades": None if trades else False}
         return self._premium_write("POST", "wallets/changes", {k: v for k, v in body.items() if v is not None})
 
+    def smart_history(self, wallets: list[str], date: str | None = None) -> dict:
+        """On which days up to 500 wallets were on the Smart Money list, since 2026-09-27 (Premium).
+
+        For backtests: today's list is made of wallets that have won since, so it should not pick the wallets of a past day.
+        ``wallets`` has one row for each wallet: ``periods`` (``from`` and ``to``, both included; ``to`` = ``None`` means still on
+        the list, ``or_earlier`` that it was on it before the first day kept) and ``days_smart``. ``big_changes`` are the days
+        when the list was recalculated and thousands of wallets came or left at once: that is not trading. One call is one
+        request of the limits.
+
+        Args:
+            wallets: 0x addresses, up to 500.
+            date: a day as ``YYYY-MM-DD``; every wallet then also gets ``smart_on_date``: was it on the list early that day (UTC).
+        """
+        body = {"wallets": list(wallets), "date": str(date) if date else None}
+        return self._premium_write("POST", "wallets/smart-history", {k: v for k, v in body.items() if v is not None})
+
     def track_trade(
         self,
         asset: str,
