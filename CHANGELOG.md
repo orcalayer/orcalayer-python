@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.19 (2026-12-29)
+
+- An address, a wallet name or a market id is encoded as one piece of the request path: a `/`, `?`, `#` or `%` in it can no longer turn
+  the request into another one. An empty value raises `ValueError` before anything is sent.
+
 ## 0.2.18 (2026-12-28)
 
 - `smart_history(wallets, date=None)` (Premium): on which days up to 500 wallets were on the Smart Money list, day by day since

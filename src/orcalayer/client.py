@@ -17,6 +17,7 @@ import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 
@@ -35,6 +36,14 @@ DEFAULT_BASE_URL = "https://orcalayer.com"
 PUBLIC_PREFIX = "/api/v2"
 PREMIUM_PREFIX = "/api/public/v1"
 USER_AGENT = f"orcalayer-python/{__version__}"
+
+
+def _seg(value: Any) -> str:
+    """One piece of a path: whatever is passed as an address, a name or an id stays that one piece."""
+    text = str(value).strip()
+    if text in ("", ".", ".."):
+        raise ValueError(f"not an address, a name or an id: {value!r}")
+    return quote(text, safe="")
 
 
 class OrcaLayer:
@@ -331,7 +340,7 @@ class OrcaLayer:
         without blocking — for non-blocking callers that surface a
         "computing, retry later" notice themselves.
         """
-        return self._get(f"wallet/{address}/overview", poll=poll)
+        return self._get(f"wallet/{_seg(address)}/overview", poll=poll)
 
     def wallet_year(self, address: str, year: int = 2026) -> dict:
         """A wallet's year on Polymarket (free, no key: 30 new wallets a day).
@@ -344,7 +353,7 @@ class OrcaLayer:
 
         ``address`` must be a 0x address; only 2026 is available.
         """
-        return self._get(f"wallet/{address}/year/{int(year)}")
+        return self._get(f"wallet/{_seg(address)}/year/{int(year)}")
 
     def wallet_positions(self, address: str, *, limit: int = 200, offset: int = 0) -> dict:
         """Open positions for a wallet.
@@ -356,7 +365,7 @@ class OrcaLayer:
         The parameters are accepted for forward compatibility.
         """
         return self._get(
-            f"wallet/{address}/positions", {"limit": limit, "offset": offset}
+            f"wallet/{_seg(address)}/positions", {"limit": limit, "offset": offset}
         )
 
     def copy_calculator(
@@ -397,7 +406,7 @@ class OrcaLayer:
             rows: also return every bet with what happened to it (Premium).
             hold: keep every bet to the settlement instead of selling when the wallet sells.
         """
-        return self._get(f"wallet/{address}/copy-calculator", {
+        return self._get(f"wallet/{_seg(address)}/copy-calculator", {
             "budget": budget, "bet": bet, "from": since, "to": until, "way": way, "category": category, "cap": None if cap_cents == 2 else cap_cents,
             "price_min": price_min, "price_max": price_max, "min_usd": min_usd, "rows": "true" if rows else None,
             "hold": "true" if hold else None})
@@ -453,7 +462,7 @@ class OrcaLayer:
         (``yes_team_size_total_invested`` / ``no_team_size_total_invested``) —
         plus 24h smart-money activity (``smart_money_24h``).
         """
-        return self._get(f"market/{market}")
+        return self._get(f"market/{_seg(market)}")
 
     # ── Premium endpoints (API key required) ─────────────────────────────
 
@@ -529,7 +538,7 @@ class OrcaLayer:
             market_id: Polymarket market id from :meth:`price_levels`.
             days: 1–30.
         """
-        return self._get(f"price-prediction/levels/{market_id}/gap-history", {"days": days}, premium_only=True)
+        return self._get(f"price-prediction/levels/{_seg(market_id)}/gap-history", {"days": days}, premium_only=True)
 
     def price_chance(
         self,
@@ -623,7 +632,7 @@ class OrcaLayer:
             since, until: ``"YYYY-MM-DD"`` (UTC), by the wallet's last trade in the market.
             slug_prefix: market slug prefix, for example ``"mlb-"``.
         """
-        return self._get(f"whale/{address}/backtest", {"limit": limit, "offset": offset, "since": since, "until": until, "slug_prefix": slug_prefix}, premium_only=True)
+        return self._get(f"whale/{_seg(address)}/backtest", {"limit": limit, "offset": offset, "since": since, "until": until, "slug_prefix": slug_prefix}, premium_only=True)
 
     def backtest_batch(
         self,
